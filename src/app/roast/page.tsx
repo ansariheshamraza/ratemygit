@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { AnalysisProgress } from "@/components/analysis/AnalysisProgress";
 import { FindingsAndImprovements } from "@/components/dashboard/FindingsAndImprovements";
 import { RepoOverviewCard } from "@/components/dashboard/RepoOverviewCard";
@@ -101,6 +102,11 @@ function RoastPageContent() {
             } else if (evt.type === "complete" && evt.report) {
               setProgress(100);
               setReport(evt.report);
+              trackEvent("roast_completed", {
+                repository: evt.report.analysis.metadata.fullName,
+                score: evt.report.scorecard.overallScore,
+                label: evt.report.scorecard.label,
+              });
             } else if (evt.type === "error" && evt.error) {
               setError(evt.error);
             }
@@ -128,6 +134,10 @@ function RoastPageContent() {
   function handleRoastAgain() {
     if (!report) return;
     const nextSeed = (report.roast.variantSeed + 1) % report.roast.totalVariants;
+    trackEvent("roast_again_clicked", {
+      repository: report.analysis.metadata.fullName,
+      variant: nextSeed + 1,
+    });
     void runAnalysis(report.analysis.metadata.fullName, nextSeed, true);
   }
 
@@ -137,9 +147,9 @@ function RoastPageContent() {
         <h1 className="text-2xl font-bold text-white sm:text-3xl">
           Enter a public GitHub repository to roast
         </h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <p className="mt-2 text-base text-zinc-300">
           Paste a full github.com URL or shorthand like{" "}
-          <code className="font-mono text-zinc-200">vercel/next.js</code>.
+          <span className="font-semibold text-white">vercel/next.js</span>.
         </p>
         <div className="mt-8">
           <RepoInputForm />
@@ -162,15 +172,13 @@ function RoastPageContent() {
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-crimson-500/30 bg-surface-card p-6 sm:p-8">
+        <div className="rounded-2xl border border-crimson-500/40 bg-surface-card p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-crimson-500" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-crimson-400" />
             <div>
-              <h1 className="text-lg font-semibold text-white">
-                {error.message}
-              </h1>
+              <h1 className="text-lg font-bold text-white">{error.message}</h1>
               {error.hint && (
-                <p className="mt-2 text-sm text-zinc-400">{error.hint}</p>
+                <p className="mt-2 text-sm text-zinc-300">{error.hint}</p>
               )}
             </div>
           </div>
@@ -179,16 +187,16 @@ function RoastPageContent() {
             <button
               type="button"
               onClick={() => void runAnalysis(repoParam, 0, false)}
-              className="inline-flex items-center gap-2 rounded-xl bg-ember-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-ember-600"
+              className="inline-flex items-center gap-2 rounded-xl bg-ember-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ember-600"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
               <span>Retry</span>
             </button>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Try another repository</span>
             </Link>
           </div>
@@ -204,15 +212,15 @@ function RoastPageContent() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+          className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-surface-card px-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" />
           <span>Roast another repository</span>
         </Link>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
+        <div className="flex items-center gap-2 text-xs text-zinc-400">
           {report.cached && (
-            <span className="rounded bg-zinc-900 border border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400">
+            <span className="rounded-md bg-zinc-900 border border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-300">
               Cached snapshot
             </span>
           )}
@@ -246,7 +254,7 @@ export default function RoastPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-xl py-20 text-center text-sm text-zinc-400">
+        <div className="mx-auto max-w-xl py-20 text-center text-base text-zinc-300">
           Loading RoastMyRepo...
         </div>
       }

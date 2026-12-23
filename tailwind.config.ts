@@ -11,9 +11,9 @@ const config: Config = {
       colors: {
         surface: {
           DEFAULT: "#09090b",
-          card: "#111114",
-          elevated: "#18181c",
-          border: "#27272a",
+          card: "#111116",
+          elevated: "#181820",
+          border: "#272730",
         },
         ember: {
           400: "#fb923c",
@@ -21,6 +21,7 @@ const config: Config = {
           600: "#ea580c",
         },
         crimson: {
+          400: "#f87171",
           500: "#ef4444",
           600: "#dc2626",
         },
@@ -31,8 +32,23 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: [
+          '"Google Sans"',
+          '"Plus Jakarta Sans"',
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          "Roboto",
+          "sans-serif",
+        ],
+        mono: [
+          '"Google Sans"',
+          '"Plus Jakarta Sans"',
+          "system-ui",
+          "sans-serif",
+        ],
       },
       animation: {
         "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
